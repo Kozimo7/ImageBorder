@@ -34,22 +34,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.AddPhotoAlternate
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.ContentCut
 import androidx.compose.material.icons.filled.Crop
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
-import androidx.compose.material.icons.filled.Photo
+import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -86,7 +83,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.imageborder.model.AspectRatioPreset
 import com.example.imageborder.model.BorderColorOption
-import com.example.imageborder.model.CarouselCropMode
 import com.example.imageborder.model.CarouselPreset
 import com.example.imageborder.model.FrameResult
 import com.example.imageborder.model.PhotoItem
@@ -113,7 +109,7 @@ fun MainScreen(viewModel: ImageBorderViewModel) {
         }
     }
 
-    // Intercept system back button/gesture to return to home screen or previous mode instead of exiting app
+    // Intercept system back button/gesture to navigate back inside the app
     BackHandler(enabled = uiState.photos.isNotEmpty()) {
         if (uiState.editorMode == EditorMode.CAROUSEL_SPLIT) {
             viewModel.setEditorMode(EditorMode.BORDER_FRAME)
@@ -240,14 +236,15 @@ fun EmptyStateView(onPickPhotos: () -> Unit) {
     ) {
         Surface(
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
-            modifier = Modifier.size(96.dp)
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.12f),
+            border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)),
+            modifier = Modifier.size(92.dp)
         ) {
             Box(contentAlignment = Alignment.Center) {
                 Icon(
-                    imageVector = Icons.Default.Photo,
+                    imageVector = Icons.Default.PhotoCamera,
                     contentDescription = null,
-                    modifier = Modifier.size(48.dp),
+                    modifier = Modifier.size(44.dp),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -256,7 +253,7 @@ fun EmptyStateView(onPickPhotos: () -> Unit) {
         Spacer(modifier = Modifier.height(24.dp))
 
         Text(
-            text = "Film Framing for Instagram",
+            text = "Lossless Framing for Instagram",
             style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center
@@ -265,43 +262,45 @@ fun EmptyStateView(onPickPhotos: () -> Unit) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Text(
-            text = "Frame your 35mm film photos (2:3 & 3:2) with clean borders, or slice horizontal film into seamless 3:4 Instagram swipe carousels.",
+            text = "Frame your 35mm film photos (2:3 & 3:2) with clean white borders, or split horizontal film into seamless 3:4 Instagram swipe carousels without cropping.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            lineHeight = 22.sp
         )
 
-        Spacer(modifier = Modifier.height(28.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(
-                    text = "Key Capabilities",
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.SemiBold,
+                    text = "Core Workflows",
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.primary
                 )
                 Spacer(modifier = Modifier.height(10.dp))
                 FeatureRow(
                     tag = "3:4 IG",
                     title = "Vertical 2:3 ➔ 3:4 Portrait",
-                    detail = "Adds subtle side borders (+230px) for Instagram portrait posts"
+                    detail = "Adds subtle side borders (+230 px) for full-screen Instagram posts"
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 FeatureRow(
                     tag = "3:4 IG",
                     title = "Horizontal 3:2 ➔ 3:4 Portrait",
-                    detail = "Adds top & bottom borders (+1,803px) to post landscape film vertically"
+                    detail = "Adds top & bottom borders (+1,803 px) to post landscape film vertically"
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 FeatureRow(
                     tag = "3:2 Frame",
                     title = "Vertical 2:3 ➔ 3:2 Landscape",
-                    detail = "Adds wide side borders (+2,252px) for classic wide presentation"
+                    detail = "Adds wide side borders (+2,252 px) for classic wide presentation"
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 FeatureRow(
@@ -312,20 +311,24 @@ fun EmptyStateView(onPickPhotos: () -> Unit) {
             }
         }
 
-        Spacer(modifier = Modifier.height(32.dp))
+        Spacer(modifier = Modifier.height(28.dp))
 
         Button(
             onClick = onPickPhotos,
             modifier = Modifier
                 .fillMaxWidth()
-                .height(54.dp),
-            shape = RoundedCornerShape(14.dp)
+                .height(52.dp),
+            shape = RoundedCornerShape(14.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary
+            )
         ) {
             Icon(imageVector = Icons.Default.AddPhotoAlternate, contentDescription = null)
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = "Select Film Photos",
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold
             )
         }
@@ -337,7 +340,7 @@ fun FeatureRow(tag: String, title: String, detail: String) {
     Row(verticalAlignment = Alignment.Top) {
         Surface(
             shape = RoundedCornerShape(6.dp),
-            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.2f),
+            color = MaterialTheme.colorScheme.primary.copy(alpha = 0.18f),
             modifier = Modifier.padding(top = 2.dp)
         ) {
             Text(
@@ -375,25 +378,25 @@ fun ActiveEditorContent(
         modifier = Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
-            .padding(bottom = 100.dp)
+            .padding(bottom = 96.dp)
     ) {
         // Multi-photo thumbnail strip (if > 1 photo)
         if (uiState.photos.size > 1) {
             LazyRow(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 16.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 itemsIndexed(uiState.photos) { index, item ->
                     val isSelected = index == uiState.selectedIndex
                     Box(
                         modifier = Modifier
-                            .size(60.dp)
+                            .size(56.dp)
                             .clip(RoundedCornerShape(8.dp))
                             .border(
-                                width = if (isSelected) 2.5.dp else 1.dp,
-                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.4f),
+                                width = if (isSelected) 2.dp else 1.dp,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.35f),
                                 shape = RoundedCornerShape(8.dp)
                             )
                             .clickable { viewModel.selectPhoto(index) }
@@ -417,7 +420,7 @@ fun ActiveEditorContent(
             onSelectMode = { viewModel.setEditorMode(it) }
         )
 
-        Spacer(modifier = Modifier.height(4.dp))
+        Spacer(modifier = Modifier.height(2.dp))
 
         if (uiState.editorMode == EditorMode.BORDER_FRAME) {
             BorderFrameEditor(uiState = uiState, photo = photo, viewModel = viewModel)
@@ -435,14 +438,15 @@ fun ModeSwitcherBar(
     Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(4.dp),
+                .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(4.dp)
         ) {
             EditorMode.values().forEach { mode ->
@@ -450,21 +454,21 @@ fun ModeSwitcherBar(
                 Surface(
                     modifier = Modifier
                         .weight(1f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(9.dp))
                         .clickable { onSelectMode(mode) },
-                    shape = RoundedCornerShape(8.dp),
+                    shape = RoundedCornerShape(9.dp),
                     color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                     contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
                 ) {
                     Row(
-                        modifier = Modifier.padding(vertical = 8.dp),
+                        modifier = Modifier.padding(vertical = 7.dp),
                         horizontalArrangement = Arrangement.Center,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
                             imageVector = if (mode == EditorMode.BORDER_FRAME) Icons.Default.Crop else Icons.Default.ViewCarousel,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(15.dp)
                         )
                         Spacer(modifier = Modifier.width(6.dp))
                         Text(
@@ -491,7 +495,7 @@ fun BorderFrameEditor(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         FramedPreviewCanvas(
@@ -507,7 +511,7 @@ fun BorderFrameEditor(
         frameResult = frameResult
     )
 
-    Spacer(modifier = Modifier.height(12.dp))
+    Spacer(modifier = Modifier.height(10.dp))
 
     // Preset selector
     Text(
@@ -515,7 +519,7 @@ fun BorderFrameEditor(
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
     )
 
     Row(
@@ -535,7 +539,7 @@ fun BorderFrameEditor(
         }
     }
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     // Border Color Selector
     Text(
@@ -543,7 +547,7 @@ fun BorderFrameEditor(
         style = MaterialTheme.typography.labelSmall,
         fontWeight = FontWeight.Bold,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp)
+        modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp)
     )
 
     Row(
@@ -563,7 +567,7 @@ fun BorderFrameEditor(
         }
     }
 
-    Spacer(modifier = Modifier.height(16.dp))
+    Spacer(modifier = Modifier.height(12.dp))
 
     // Extra margin slider
     Row(
@@ -613,7 +617,7 @@ fun CarouselSplitEditor(
     Box(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 6.dp),
+            .padding(horizontal = 16.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) {
         CarouselPreviewCanvas(
@@ -629,7 +633,8 @@ fun CarouselSplitEditor(
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp),
         shape = RoundedCornerShape(10.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f))
     ) {
         Row(
             modifier = Modifier
@@ -656,7 +661,7 @@ fun CarouselSplitEditor(
                         fontWeight = FontWeight.Bold,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
-                        modifier = Modifier.padding(vertical = 8.dp)
+                        modifier = Modifier.padding(vertical = 7.dp)
                     )
                 }
             }
@@ -689,6 +694,7 @@ fun CarouselSplitEditor(
                 shape = RoundedCornerShape(10.dp),
                 color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
                 contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+                border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)),
                 modifier = Modifier
                     .weight(1f)
                     .clickable { viewModel.setCarouselPreset(p) }
@@ -722,8 +728,9 @@ fun CarouselPreviewCanvas(
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF141416)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.06f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(250.dp)
@@ -731,7 +738,7 @@ fun CarouselPreviewCanvas(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(14.dp),
             contentAlignment = Alignment.Center
         ) {
             val bmp = photo.previewBitmap
@@ -744,12 +751,11 @@ fun CarouselPreviewCanvas(
                     Box(
                         modifier = Modifier
                             .aspectRatio(sliceRatio)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .shadow(2.dp)
                             .background(Color.Black),
                         contentAlignment = Alignment.Center
                     ) {
-                        // Crop preview bitmap to match slice
                         val scaleX = bmp.width.toFloat() / photo.originalWidth.toFloat()
                         val scaleY = bmp.height.toFloat() / photo.originalHeight.toFloat()
 
@@ -769,12 +775,12 @@ fun CarouselPreviewCanvas(
                         }
                     }
                 } else {
-                    // Full view with dashed yellow cutlines
+                    // Full view with dashed amber cutlines
                     val imgRatio = photo.originalWidth.toFloat() / photo.originalHeight.toFloat()
                     Box(
                         modifier = Modifier
                             .aspectRatio(imgRatio)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(4.dp))
                             .shadow(2.dp),
                         contentAlignment = Alignment.Center
                     ) {
@@ -787,14 +793,14 @@ fun CarouselPreviewCanvas(
 
                         // Draw dashed vertical lines
                         Canvas(modifier = Modifier.fillMaxSize()) {
-                            val pathEffect = PathEffect.dashPathEffect(floatArrayOf(18f, 12f), 0f)
+                            val pathEffect = PathEffect.dashPathEffect(floatArrayOf(16f, 10f), 0f)
                             for (i in 1 until slices.size) {
                                 val x = size.width * (i.toFloat() / slices.size)
                                 drawLine(
                                     color = Color(0xFFFFB800),
                                     start = Offset(x, 0f),
                                     end = Offset(x, size.height),
-                                    strokeWidth = 3.dp.toPx(),
+                                    strokeWidth = 2.5.dp.toPx(),
                                     pathEffect = pathEffect
                                 )
                             }
@@ -811,14 +817,15 @@ fun CarouselPreviewCanvas(
                             slices.forEachIndexed { i, _ ->
                                 Surface(
                                     shape = RoundedCornerShape(4.dp),
-                                    color = Color.Black.copy(alpha = 0.75f),
+                                    color = Color.Black.copy(alpha = 0.72f),
                                     modifier = Modifier.padding(horizontal = 4.dp)
                                 ) {
                                     Text(
-                                        text = "Slide ${i + 1}",
+                                        text = "SLIDE ${i + 1}",
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                         color = Color.White,
+                                        fontSize = 10.sp,
                                         modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                     )
                                 }
@@ -840,6 +847,7 @@ fun CarouselMetricsCard(
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -902,8 +910,9 @@ fun FramedPreviewCanvas(
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant),
-        elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF141416)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.06f)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
         modifier = Modifier
             .fillMaxWidth()
             .height(250.dp)
@@ -911,15 +920,15 @@ fun FramedPreviewCanvas(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(16.dp),
+                .padding(14.dp),
             contentAlignment = Alignment.Center
         ) {
             BoxWithConstraints(
                 modifier = Modifier
                     .aspectRatio(frameResult.targetPreset.targetRatio)
-                    .clip(RoundedCornerShape(4.dp))
+                    .clip(RoundedCornerShape(3.dp))
                     .background(borderColor)
-                    .shadow(elevation = 2.dp, shape = RoundedCornerShape(4.dp)),
+                    .shadow(elevation = 2.dp, shape = RoundedCornerShape(3.dp)),
                 contentAlignment = Alignment.Center
             ) {
                 val canvasW = maxWidth
@@ -963,6 +972,7 @@ fun InfoMetricsCard(
     Card(
         shape = RoundedCornerShape(12.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)),
         modifier = Modifier
             .fillMaxWidth()
             .padding(horizontal = 16.dp, vertical = 4.dp)
@@ -1010,7 +1020,7 @@ fun InfoMetricsCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(6.dp))
 
             Surface(
                 shape = RoundedCornerShape(6.dp),
@@ -1018,11 +1028,11 @@ fun InfoMetricsCard(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "White Border:",
+                        text = "Border:",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -1049,9 +1059,10 @@ fun PresetChip(
         shape = RoundedCornerShape(10.dp),
         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.05f)),
         modifier = Modifier
             .clickable(onClick = onClick)
-            .height(52.dp)
+            .height(50.dp)
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -1066,7 +1077,7 @@ fun PresetChip(
             Text(
                 text = preset.subtitle,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.8f) else MaterialTheme.colorScheme.onSurfaceVariant
+                color = if (isSelected) MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.82f) else MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
     }
@@ -1084,12 +1095,12 @@ fun ColorSwatch(
     ) {
         Box(
             modifier = Modifier
-                .size(42.dp)
+                .size(38.dp)
                 .clip(CircleShape)
                 .background(option.color)
                 .border(
                     width = if (isSelected) 2.5.dp else 1.dp,
-                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.5f),
+                    color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Gray.copy(alpha = 0.45f),
                     shape = CircleShape
                 ),
             contentAlignment = Alignment.Center
@@ -1099,7 +1110,7 @@ fun ColorSwatch(
                     imageVector = Icons.Default.Check,
                     contentDescription = null,
                     tint = if (option == BorderColorOption.WHITE || option == BorderColorOption.CREAM) Color.Black else Color.White,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(18.dp)
                 )
             }
         }
@@ -1126,6 +1137,7 @@ fun BottomActionBar(
     Surface(
         color = MaterialTheme.colorScheme.surface,
         shadowElevation = 8.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Row(
@@ -1154,7 +1166,11 @@ fun BottomActionBar(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Icon(imageVector = Icons.Default.Download, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
@@ -1183,7 +1199,11 @@ fun BottomActionBar(
                     modifier = Modifier
                         .weight(1f)
                         .height(48.dp),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = RoundedCornerShape(14.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary
+                    )
                 ) {
                     Icon(imageVector = Icons.Default.Download, contentDescription = null)
                     Spacer(modifier = Modifier.width(6.dp))
@@ -1198,7 +1218,7 @@ fun BottomActionBar(
                     OutlinedButton(
                         onClick = onSaveAll,
                         modifier = Modifier.height(48.dp),
-                        shape = RoundedCornerShape(12.dp)
+                        shape = RoundedCornerShape(14.dp)
                     ) {
                         Text(
                             text = "Save All ($photoCount)",
@@ -1221,6 +1241,7 @@ fun ProcessingOverlay(
         Card(
             shape = RoundedCornerShape(16.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            border = androidx.compose.foundation.BorderStroke(1.dp, Color.White.copy(alpha = 0.08f)),
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(16.dp)
@@ -1230,8 +1251,9 @@ fun ProcessingOverlay(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 CircularProgressIndicator(
-                    modifier = Modifier.size(48.dp),
-                    color = MaterialTheme.colorScheme.primary
+                    modifier = Modifier.size(44.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    strokeWidth = 3.dp
                 )
                 Spacer(modifier = Modifier.height(16.dp))
                 Text(

@@ -16,12 +16,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+enum class EditorMode(val title: String) {
+    BORDER_FRAME("Frame & Borders"),
+    CAROUSEL_SPLIT("Seamless Carousel")
+}
+
 data class UiState(
     val photos: List<PhotoItem> = emptyList(),
     val selectedIndex: Int = 0,
     val selectedPreset: AspectRatioPreset = AspectRatioPreset.PORTRAIT_3_4,
     val selectedColor: BorderColorOption = BorderColorOption.WHITE,
     val extraMarginPercent: Float = 0f,
+    val editorMode: EditorMode = EditorMode.BORDER_FRAME,
+    val carouselPreset: com.example.imageborder.model.CarouselPreset = com.example.imageborder.model.CarouselPreset.TWO_SLIDES_3_4,
+    val carouselCropMode: com.example.imageborder.model.CarouselCropMode = com.example.imageborder.model.CarouselCropMode.FILL,
+    val previewSlideIndex: Int = 0,
     val isProcessing: Boolean = false,
     val processingProgress: Float = 0f,
     val processingStatus: String = "",
@@ -38,6 +47,17 @@ data class UiState(
                 inputHeight = photo.originalHeight,
                 preset = selectedPreset,
                 extraMarginPercent = extraMarginPercent
+            )
+        }
+
+    val currentCarouselSlices: List<com.example.imageborder.model.SlideSlice>?
+        get() {
+            val photo = currentPhoto ?: return null
+            return com.example.imageborder.model.CarouselCalculator.calculateSlices(
+                inputWidth = photo.originalWidth,
+                inputHeight = photo.originalHeight,
+                preset = carouselPreset,
+                cropMode = carouselCropMode
             )
         }
 }
@@ -271,6 +291,100 @@ class ImageBorderViewModel(application: Application) : AndroidViewModel(applicat
                         it.copy(
                             isProcessing = false,
                             userMessage = "Sharing failed: ${err.localizedMessage}"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun setEditorMode(mode: EditorMode) {
+        _uiState.update { it.copy(editorMode = mode) }
+    }
+
+    fun setCarouselPreset(preset: com.example.imageborder.model.CarouselPreset) {
+        _uiState.update { it.copy(carouselPreset = preset, previewSlideIndex = 0) }
+    }
+
+    fun setCarouselCropMode(mode: com.example.imageborder.model.CarouselCropMode) {
+        _uiState.update { it.copy(carouselCropMode = mode) }
+    }
+
+    fun setPreviewSlideIndex(index: Int) {
+        _uiState.update { it.copy(previewSlideIndex = index) }
+    }
+
+    fun exportCarousel() {
+        val state = _uiState.value
+        val photo = state.currentPhoto ?: return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isProcessing = true,
+                    processingStatus = "Slicing and saving ${state.carouselPreset.slideCount} carousel slides...",
+                    processingProgress = 0.5f
+                )
+            }
+
+            val result = ImageUtils.exportCarouselSlides(
+                context = getApplication(),
+                photo = photo,
+                preset = state.carouselPreset,
+                cropMode = state.carouselCropMode
+            )
+
+            result.fold(
+                onSuccess = { uris ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            userMessage = "Saved all ${uris.size} carousel slides to Gallery!"
+                        )
+                    }
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            userMessage = "Carousel export failed: ${err.localizedMessage}"
+                        )
+                    }
+                }
+            )
+        }
+    }
+
+    fun shareCarousel() {
+        val state = _uiState.value
+        val photo = state.currentPhoto ?: return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    isProcessing = true,
+                    processingStatus = "Preparing carousel slides for Instagram...",
+                    processingProgress = 0.5f
+                )
+            }
+
+            val result = ImageUtils.createShareableCarousel(
+                context = getApplication(),
+                photo = photo,
+                preset = state.carouselPreset,
+                cropMode = state.carouselCropMode
+            )
+
+            result.fold(
+                onSuccess = { uris ->
+                    _uiState.update { it.copy(isProcessing = false) }
+                    ImageUtils.shareMultipleImages(getApplication(), uris)
+                },
+                onFailure = { err ->
+                    _uiState.update {
+                        it.copy(
+                            isProcessing = false,
+                            userMessage = "Sharing carousel failed: ${err.localizedMessage}"
                         )
                     }
                 }

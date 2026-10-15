@@ -55,4 +55,26 @@ class FrameCalculatorTest {
         assertEquals(0, landscapeResult.paddingLeft)
         assertEquals(0, landscapeResult.paddingRight)
     }
+
+    @Test
+    fun testCarouselSplitFor3_2Photo() {
+        // A 6000 x 4000 (3:2) photo split into 2 slides of 3:4
+        val slices = com.example.imageborder.model.CarouselCalculator.calculateSlices(
+            inputWidth = 6000,
+            inputHeight = 4000,
+            preset = com.example.imageborder.model.CarouselPreset.TWO_SLIDES_3_4
+        )
+        assertEquals(2, slices.size)
+        // Slide 1: Left half 0..3000, height 4000 (ratio 3000/4000 = 3/4 = 0.75)
+        assertEquals(0, slices[0].cropX)
+        assertEquals(0, slices[0].cropY)
+        assertEquals(3000, slices[0].cropWidth)
+        assertEquals(4000, slices[0].cropHeight)
+
+        // Slide 2: Right half 3000..6000, height 4000 (ratio 3000/4000 = 3/4 = 0.75)
+        assertEquals(3000, slices[1].cropX)
+        assertEquals(0, slices[1].cropY)
+        assertEquals(3000, slices[1].cropWidth)
+        assertEquals(4000, slices[1].cropHeight)
+    }
 }

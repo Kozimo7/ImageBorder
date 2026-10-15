@@ -32,6 +32,8 @@ The app dynamically calculates padding for any image resolution so that the orig
 
 ##  Features
 
+- **Seamless Instagram Carousel Split**:
+  Turn horizontal $3:2$ film frames into **two seamless $3:4$ portrait slides** with mathematically **0% cropping** and zero white bars. Includes live preview with dashed cut lines, slide-by-slide inspection, and direct multi-slide sharing to Instagram carousels.
 - **Full-Resolution Lossless Export**:
   The on-screen preview uses a downsampled bitmap for fluid 60 FPS performance, while the export engine renders the full native image ($40\text{+} \text{MP}$) using `android:largeHeap="true"`.
 - **EXIF Orientation Aware**:

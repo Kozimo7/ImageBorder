@@ -351,4 +351,118 @@ object ImageUtils {
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(chooser)
     }
+
+    fun shareMultipleImages(context: Context, uris: ArrayList<Uri>) {
+        val intent = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+            type = "image/jpeg"
+            putParcelableArrayListExtra(Intent.EXTRA_STREAM, uris)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        val chooser = Intent.createChooser(intent, "Share Carousel to Instagram")
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(chooser)
+    }
+
+    /**
+     * Slices photo into seamless carousel slides and saves them to MediaStore.
+     */
+    suspend fun exportCarouselSlides(
+        context: Context,
+        photo: PhotoItem,
+        preset: com.example.imageborder.model.CarouselPreset,
+        cropMode: com.example.imageborder.model.CarouselCropMode = com.example.imageborder.model.CarouselCropMode.FILL
+    ): Result<List<Uri>> = withContext(Dispatchers.IO) {
+        try {
+            val slices = com.example.imageborder.model.CarouselCalculator.calculateSlices(
+                inputWidth = photo.originalWidth,
+                inputHeight = photo.originalHeight,
+                preset = preset,
+                cropMode = cropMode
+            )
+
+            val fullSourceBitmap = decodeFullResolutionBitmap(context, photo.uri)
+                ?: return@withContext Result.failure(Exception("Failed to decode source image"))
+
+            val savedUris = mutableListOf<Uri>()
+            val baseName = photo.fileName.substringBeforeLast(".")
+
+            slices.forEachIndexed { i, slice ->
+                val sliceBitmap = Bitmap.createBitmap(
+                    fullSourceBitmap,
+                    slice.cropX,
+                    slice.cropY,
+                    slice.cropWidth,
+                    slice.cropHeight
+                )
+                val fileName = "${baseName}_slide_${i + 1}_of_${preset.slideCount}.jpg"
+                val uri = saveBitmapToMediaStore(context, sliceBitmap, fileName)
+                sliceBitmap.recycle()
+                if (uri != null) {
+                    savedUris.add(uri)
+                }
+            }
+
+            fullSourceBitmap.recycle()
+
+            if (savedUris.size == preset.slideCount) {
+                Result.success(savedUris)
+            } else {
+                Result.failure(Exception("Saved ${savedUris.size} of ${preset.slideCount} slides"))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    /**
+     * Slices photo into temporary cache files and returns shareable Uris for Instagram carousel.
+     */
+    suspend fun createShareableCarousel(
+        context: Context,
+        photo: PhotoItem,
+        preset: com.example.imageborder.model.CarouselPreset,
+        cropMode: com.example.imageborder.model.CarouselCropMode = com.example.imageborder.model.CarouselCropMode.FILL
+    ): Result<ArrayList<Uri>> = withContext(Dispatchers.IO) {
+        try {
+            val slices = com.example.imageborder.model.CarouselCalculator.calculateSlices(
+                inputWidth = photo.originalWidth,
+                inputHeight = photo.originalHeight,
+                preset = preset,
+                cropMode = cropMode
+            )
+
+            val fullSourceBitmap = decodeFullResolutionBitmap(context, photo.uri)
+                ?: return@withContext Result.failure(Exception("Failed to decode source image"))
+
+            val cacheFolder = File(context.cacheDir, "images").apply { mkdirs() }
+            val uris = ArrayList<Uri>()
+
+            slices.forEachIndexed { i, slice ->
+                val sliceBitmap = Bitmap.createBitmap(
+                    fullSourceBitmap,
+                    slice.cropX,
+                    slice.cropY,
+                    slice.cropWidth,
+                    slice.cropHeight
+                )
+                val shareFile = File(cacheFolder, "carousel_slide_${i + 1}_${System.currentTimeMillis()}.jpg")
+                FileOutputStream(shareFile).use { out ->
+                    sliceBitmap.compress(Bitmap.CompressFormat.JPEG, 98, out)
+                }
+                sliceBitmap.recycle()
+
+                val contentUri = FileProvider.getUriForFile(
+                    context,
+                    "${context.packageName}.fileprovider",
+                    shareFile
+                )
+                uris.add(contentUri)
+            }
+
+            fullSourceBitmap.recycle()
+            Result.success(uris)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 }
